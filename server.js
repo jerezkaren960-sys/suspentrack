@@ -124,7 +124,7 @@ async function calcularCriticidad(vehiculoId, connection) {
 app.post('/api/login', async (req, res) => {
     try {
         const { correo, password } = req.body;
-        const [users] = await pool.query('SELECT id, nombre, correo, password, rol FROM usuarios WHERE correo = ? AND estado = "ACTIVO"', [correo]);
+        const [users] = await pool.query("SELECT id, nombre, correo, password, rol FROM usuarios WHERE correo = ? AND estado = 'ACTIVO'", [correo]);
         if (users.length === 0) return res.status(401).json({ error: 'Credenciales inválidas' });
 
         const valido = await bcrypt.compare(password, users[0].password);
@@ -161,7 +161,7 @@ app.post('/api/users', verificarToken, verificarRol(['ADMIN']), async (req, res)
     try {
         const { nombre, correo, password, rol } = req.body;
         const hashedPassword = await bcrypt.hash(password, 10);
-        const [result] = await pool.query('INSERT INTO usuarios (nombre, correo, password, rol, estado) VALUES (?, ?, ?, ?, "ACTIVO")', [nombre, correo, hashedPassword, rol]);
+        const [result] = await pool.query("INSERT INTO usuarios (nombre, correo, password, rol, estado) VALUES (?, ?, ?, ?, 'ACTIVO')", [nombre, correo, hashedPassword, rol]);
         res.json({ id: result.insertId, mensaje: 'Usuario creado' });
     } catch (error) {
         res.status(500).json({ error: error.message });
